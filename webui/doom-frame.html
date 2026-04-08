@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOOM</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    #dos {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <script>
+    // Keyboard.lock() is not allowed inside iframes. Patch before js-dos loads.
+    if (navigator.keyboard && typeof navigator.keyboard.lock === "function") {
+      navigator.keyboard.lock = () => Promise.resolve();
+    }
+  </script>
+  <link rel="stylesheet" href="https://v8.js-dos.com/latest/js-dos.css">
+  <script src="https://v8.js-dos.com/latest/js-dos.js"></script>
+</head>
+<body>
+  <div id="dos"></div>
+  <script>
+    (async function () {
+      const LOCAL_BUNDLE = "/usr/plugins/doom_player/webui/assets/ultimate-doom.jsdos";
+      const CDN_BUNDLE = "https://cdn.dos.zone/custom/dos/ultimate-doom.jsdos";
+
+      function notifyParent(type, message) {
+        try {
+          window.parent.postMessage({ type, message }, window.location.origin);
+        } catch (_e) {}
+      }
+
+      // Resolve bundle: local first, CDN fallback
+      let bundleUrl = CDN_BUNDLE;
+      try {
+        const resp = await fetch(LOCAL_BUNDLE, { method: "HEAD" });
+        if (resp.ok) bundleUrl = LOCAL_BUNDLE;
+      } catch (_e) {}
+
+      // Initialize js-dos with the exact pattern from official docs
+      try {
+        Dos(document.getElementById("dos"), { url: bundleUrl });
+        notifyParent("doom-ready");
+      } catch (err) {
+        notifyParent("doom-error", err?.message || "Failed to start DOOM");
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!-- DOOM Player Floating Overlay -->
+<script type="module">
+  import { store } from "/usr/plugins/doom_player/webui/doom-window-store.js";
+</script>
+<div x-data x-move-to-end="'body'">
+
+  <!-- Floating window -->
+  <div
+    x-show="$store.doomPlayer.isOpen"
+    x-transition.opacity.duration.150ms
+    @mousemove.window="$store.doomPlayer.onPointerMove($event)"
+    @mouseup.window="$store.doomPlayer.onPointerEnd()"
+    style="
+      position: fixed;
+      z-index: 1500;
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.1);
+      background: #1a1a2e;
+    "
+    :style="`
+      left: ${$store.doomPlayer.geometry.x}px;
+      top: ${$store.doomPlayer.geometry.y}px;
+      width: ${$store.doomPlayer.geometry.width}px;
+      height: ${$store.doomPlayer.geometry.height}px;
+    `"
+  >
+    <!-- Title bar (drag handle) -->
+    <div
+      @mousedown="$store.doomPlayer.onDragStart($event)"
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 36px;
+        padding: 0 8px;
+        background: #16213e;
+        cursor: grab;
+        user-select: none;
+        flex-shrink: 0;
+      "
+      :style="$store.doomPlayer._drag.active ? 'cursor: grabbing' : ''"
+    >
+      <span style="color: #e94560; font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px;">
+        <span class="material-symbols-outlined" style="font-size: 18px;">sports_esports</span>
+        DOOM Player
+      </span>
+      <div style="display: flex; gap: 2px;">
+        <button
+          @click.stop="$store.doomPlayer.reload()"
+          title="Reload"
+          class="doom-titlebar-btn"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px;">refresh</span>
+        </button>
+        <button
+          @click.stop="$store.doomPlayer.resetGeometry()"
+          title="Reset size & position"
+          class="doom-titlebar-btn"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px;">fit_screen</span>
+        </button>
+        <button
+          @click.stop="$store.doomPlayer.close()"
+          title="Close"
+          class="doom-titlebar-btn doom-close-btn"
+        >
+          <span class="material-symbols-outlined" style="font-size: 18px;">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Iframe container -->
+    <div style="flex: 1; position: relative; min-height: 0;">
+      <iframe
+        :src="$store.doomPlayer.iframeSrc"
+        :style="`
+          width: 100%;
+          height: 100%;
+          border: none;
+          ${($store.doomPlayer._drag.active || $store.doomPlayer._resize.active) ? 'pointer-events: none;' : ''}
+        `"
+        allow="autoplay; gamepad"
+      ></iframe>
+
+      <!-- Loading overlay -->
+      <div
+        x-show="$store.doomPlayer.isLoading"
+        x-transition.opacity
+        style="
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          background: rgba(26, 26, 46, 0.9);
+          color: #e94560;
+          font-size: 14px;
+          gap: 12px;
+        "
+      >
+        <span class="material-symbols-outlined" style="font-size: 36px; animation: doom-spin 1s linear infinite;">progress_activity</span>
+        <span>Loading DOOM...</span>
+      </div>
+    </div>
+
+    <!-- Resize grip -->
+    <div
+      @mousedown.stop="$store.doomPlayer.onResizeStart($event)"
+      style="
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 20px;
+        height: 20px;
+        cursor: nwse-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      "
+    >
+      <svg width="10" height="10" viewBox="0 0 10 10" style="opacity: 0.4;">
+        <path d="M9 1L1 9M9 5L5 9M9 9L9 9" stroke="#888" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <style>
+    @keyframes doom-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .doom-titlebar-btn {
+      background: none; border: none; color: #a0a0b0; cursor: pointer;
+      padding: 4px; border-radius: 4px; display: flex; align-items: center;
+    }
+    .doom-titlebar-btn:hover { background: rgba(255,255,255,0.1); }
+    .doom-close-btn:hover { background: rgba(255,69,58,0.3); }
+  </style>
+</div>

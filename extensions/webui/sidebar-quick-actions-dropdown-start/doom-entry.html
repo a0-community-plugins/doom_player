@@ -1,0 +1,20 @@
+<html>
+<head>
+  <script type="module">
+    import { store } from "/usr/plugins/doom_player/webui/doom-window-store.js";
+  </script>
+</head>
+<body>
+  <div x-data>
+    <button
+      x-move-after=".quick-actions-dropdown .dropdown-header + .dropdown-item"
+      class="dropdown-item"
+      id="doom-player-dropdown"
+      title="DOOM"
+      @click="$store.doomPlayer.toggle(); $store.sidebar.menuClose()">
+      <span class="material-symbols-outlined">sports_esports</span>
+      <span>DOOM</span>
+    </button>
+  </div>
+</body>
+</html>
